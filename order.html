@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Canteen | Order</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff6b6b; --success: #2ecc71; --dark: #2d3436; }
+        body { font-family: 'Poppins', sans-serif; background: #fdfaf5; display: flex; justify-content: center; padding: 40px; }
+        
+        /* Order Card */
+        .order-container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        h2 { color: var(--dark); margin-bottom: 25px; }
+        
+        .form-group { text-align: left; margin-bottom: 20px; }
+        label { font-weight: 600; display: block; margin-bottom: 5px; color: #555; }
+        input { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 10px; box-sizing: border-box; font-size: 16px; transition: 0.3s; }
+        input:focus { border-color: var(--primary); outline: none; }
+        
+        .btn-submit { width: 100%; background: var(--primary); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 18px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-submit:hover { background: #ee5253; transform: translateY(-2px); }
+
+        /* Success Message Styling */
+        #successCard { display: none; background: #ebfbee; border: 2px solid var(--success); padding: 25px; border-radius: 15px; margin-top: 20px; animation: slideUp 0.5s ease; }
+        .success-icon { font-size: 50px; color: var(--success); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="order-container">
+        <div id="orderFormArea">
+            <h2>🍴 Place Your Order</h2>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="itemName" name="itemName" placeholder="e.g., Chicken Burger" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn">Confirm Order</button>
+            </form>
+        </div>
+
+        <div id="successCard">
+          <div class="rating-box" style="margin: 15px 0; padding: 10px; border-top: 1px solid #eee;">
+    <p style="font-size: 14px; color: #666; margin-bottom: 8px;">How was your ordering experience?</p>
+    <div id="star-group" style="cursor: pointer; font-size: 28px; transition: 0.3s;">
+        <span onclick="setRating(1)" style="color: #ccc;">★</span>
+        <span onclick="setRating(2)" style="color: #ccc;">★</span>
+        <span onclick="setRating(3)" style="color: #ccc;">★</span>
+        <span onclick="setRating(4)" style="color: #ccc;">★</span>
+        <span onclick="setRating(5)" style="color: #ccc;">★</span>
+    </div>
+    <p id="rate-text" style="display:none; color: #2ecc71; font-weight: 600; font-size: 13px; margin-top: 5px;">Thanks for the rating! ✨</p>
+</div>
+
+<script>
+function setRating(n) {
+    const stars = document.getElementById('star-group').children;
+    for (let i = 0; i < 5; i++) {
+        stars[i].style.color = i < n ? "#f1c40f" : "#ccc"; // Gold for selected, Gray for others
+    }
+    document.getElementById('rate-text').style.display = "block";
+}
+</script>
+            <div class="success-icon">✅</div>
+            <h3 style="color: #155724; margin: 10px 0;">Order Successful!</h3>
+            <p id="orderIdText" style="color: #155724; font-weight: bold;"></p>
+            <p style="color: #555;">your order will be ready!</p>
+            <div class="action-btn-group">
+    <button type="button" class="btn-item btn-blue" onclick="alert('Tracking ID: ' + document.getElementById('orderIdText').innerText + '\nStatus: Chef is preparing your food! 👨‍🍳')">
+        📍 Track Order
+    </button>
+    
+    <button type="button" class="btn-item btn-dark" onclick="window.print()">
+        📄 Receipt
+    </button>
+    
+    <button type="button" class="btn-item btn-green" onclick="location.reload()">
+        🔄 New Order
+    </button>
+</div>
+
+<style>
+    .action-btn-group { 
+        display: flex; 
+        gap: 10px; 
+        justify-content: center; 
+        margin-top: 20px; 
+        flex-wrap: wrap; 
+    }
+    .btn-item { 
+        padding: 10px 18px; 
+        border-radius: 8px; 
+        border: none; 
+        color: white; 
+        font-weight: 600; 
+        cursor: pointer; 
+        transition: 0.3s; 
+        font-size: 14px; 
+        display: flex; 
+        align-items: center; 
+        gap: 6px; 
+    }
+    .btn-blue { background: #3498db; }
+    .btn-dark { background: #34495e; }
+    .btn-green { background: #2ecc71; }
+    .btn-item:hover { 
+        transform: translateY(-2px); 
+        filter: brightness(1.1); 
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15); 
+    }
+</style>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('orderForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+            
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            const formData = {
+                itemName: document.getElementById('itemName').value,
+                quantity: document.getElementById('quantity').value
+            };
+
+            try {
+                
+                const response = await fetch('/orders/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json(); 
+
+                if (result.id) {
+                    
+                    document.getElementById('orderFormArea').style.display = 'none';
+                    document.getElementById('successCard').style.display = 'block';
+                    document.getElementById('orderIdText').innerText = "Order ID: #" + result.id;
+                }
+            } catch (error) {
+                alert("Something went wrong. Try again!");
+                btn.innerText = "Confirm Order";
+                btn.disabled = false;
+            }
+        });
+    </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<script>
+  // 1. Blast Function
+  function launchBlast() {
+    confetti({
+      particleCount: 200,
+      spread: 100,
+      origin: { y: 0.6 },
+      zIndex: 10000, 
+      colors: ['#2ecc71', '#ffffff', '#27ae60']
+    });
+  }
+
+  // 2. Intelligent Trigger: Screen meedha "Order Successful!" text raagane blast avthundhi
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (document.body.innerText.includes("Order Successful!")) {
+        launchBlast();
+        observer.disconnect(); // Okkasari blast ayyaka stop chesthundhi
+      }
+    });
+  });
+
+  // Screen changes ni observe chesthundhi
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // 3. Fallback: Okavela painadhi miss ayithe, "New Order" button click chesina blast avthundhi
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.innerText === 'New Order') {
+      launchBlast();
+    }
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+</body>
+</html>
